@@ -241,13 +241,48 @@ titanSideCars:
 ---
 
 # Initial Setup
+One time setup to bring up required sidecars
+
+<details>
+  <summary>Click to Expand!</summary>
+<br />
+
+1. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />
+   Following provides a sample configuration
+
+```yaml
+# values.yaml with global settings
+global:
+  titanSideCars:
+    imageRegistry: gcr.io/cloud-tools-images
+    ratelimit:
+      enabled: false
+      imageName: ratelimit
+      imageTag: v1.4.0
+      redisUrl: 172.18.0.20:6379
+```
+
+2. Enable ratelimit side-car on a per-service basis for services that require ratelimit
+
+```yaml
+# service's values.yaml
+  titanSideCars:
+    ratelimit:
+      enabled: false
+```
+
+3. If service intends to set-up ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
+
+
+</details>
 
 ---
 
 # Config Reference
 
 ## Ratelimit
-Ratelimit sidecar settings
+Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
+
 ```yaml
 # titanSideCars.ratelimit.
 

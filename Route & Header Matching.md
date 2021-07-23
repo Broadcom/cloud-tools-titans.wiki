@@ -1,7 +1,7 @@
 # Config Reference
 
 
-## Route Match
+## RouteMatch
 
 
 ```yaml
@@ -9,7 +9,7 @@
   regex:        string
   method:       string
   notMethod:    string
-  headers:      []object
+  headers:      []HeaderMatch
 ```
 <details>
   <summary>Details!</summary>
@@ -28,13 +28,13 @@ If neither `prefix` nor `regex` is supplied then match is performed on `/` prefi
 
 
 ### headers
-([][object](LINK_ME), optional) List of http headers to match
+([][HeaderMatch](LINK_ME), optional) List of http headers to match
 
 </details>
 
 ---
 
-## Header Match
+## HeaderMatch
 
 ```yaml
   key:    string              # header name

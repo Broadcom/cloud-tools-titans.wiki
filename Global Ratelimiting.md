@@ -1,5 +1,5 @@
 
-# Examples
+## Examples
 Following examples guide through various ratelimit scenarios.
 
 <details>
@@ -240,7 +240,7 @@ titanSideCars:
 
 ---
 
-# Initial Setup
+## Initial Setup
 One time setup to bring up required sidecars
 
 <details>
@@ -278,9 +278,9 @@ global:
 
 ---
 
-# Config Reference
+## Config Reference
 
-## Ratelimit
+### Ratelimit
 Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
 
 ```yaml
@@ -356,7 +356,7 @@ Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
 
 ---
 
-## PerRouteRatelimit
+### PerRouteRatelimit
 
 ```yaml
 # titanSideCars.ingress.routes[].
@@ -390,7 +390,7 @@ If missing, the ratelimit template parser will totally skip processing of this r
 
 ---
 
-## RatelimitAction
+### RatelimitAction
 
 ```yaml
 # titanSideCars.ingress.routes[].ratelimit.actions[].
@@ -458,14 +458,14 @@ titanSideCars:
 <details>
   <summary>Details!</summary>
 
-#### key
+### key
 (string, required) Attribute to rate-limit on. If no comparison operator is specified, ratelimit is performed on each unique value of the attribute. Key may refer to a header, token claim or an attribute from json payload.
 
 A header may be referenced via `header.` notation. Example: `header.x-request-id` <br />
 A token claim may be referenced via `token.` notation. Example: `token.sub.scope` <br />
 A payload attribute may be referenced via `payload.` notation. Example: `payload.userType` <br />
 
-#### eq | sw | ew | co | lk | pr | neq | nsw | new | nco | nlk | npr
+### eq | sw | ew | co | lk | pr | neq | nsw | new | nco | nlk | npr
 (oneof optional) Comparison operator. When specified, the ratelimit is performed on result of comparision. <br />
 For binary operators, the operator value indicates the right hand operand and should be a string. 
 

@@ -4,7 +4,9 @@ A service can generate fine-grained api level metrics for ingress and well as eg
 
 Metrics are output in `vhost.<service-name>-ingress.vcluster.<metricset-name>.` and `vhost.<service-name>-egress.vcluster.<metricset-name>.` namespaces for requests in `ingress` and `egress` paths respectively. 
 
-Each namespace includes the followings metrics
+<details>
+  <summary>Each namespace includes the followings metrics</summary>
+<br />
 
 | Metric | Type | Description |
 | --- | --- | --- |
@@ -18,8 +20,11 @@ Each namespace includes the followings metrics
 | upstream_rq_timeout |Counter | Total requests that timed out waiting for a response |
 | upstream_rq_total |Counter | Total requests initiated by the router to the upstream |
 
+</details>
+
 Related envoy documentation can be found [here](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/route/v3/route_components.proto#envoy-v3-api-msg-config-route-v3-virtualcluster) and [here](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/router_filter#virtual-clusters)
 
+---
 
 ## Examples
 
@@ -106,7 +111,11 @@ A request is matched against all entries in the routes array and a request will 
 
 </details>
 
+---
+
 ## Initial Setup
+
+---
 
 ## Config Reference
 

@@ -1,7 +1,7 @@
-# Config Reference
+## Config Reference
 
 
-## RouteMatch
+### RouteMatch
 
 
 ```yaml
@@ -34,7 +34,7 @@ If neither `prefix` nor `regex` is supplied then match is performed on `/` prefi
 
 ---
 
-## HeaderMatch
+### HeaderMatch
 
 ```yaml
   key:    string              # header name

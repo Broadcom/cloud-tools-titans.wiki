@@ -265,9 +265,9 @@ global:
 
 ```yaml
 # service's values.yaml
-  titanSideCars:
-    ratelimit:
-      enabled: false
+titanSideCars:
+  ratelimit:
+    enabled: true
 ```
 
 3. If service intends to set-up ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps

@@ -1,9 +1,9 @@
 
 ## Examples
-Following examples guide through various ratelimit scenarios.
 
 <details>
-  <summary>Click to Expand!</summary>
+  <summary>Following examples guide through various ratelimit scenarios!</summary>
+<br />
 
 ### Example 1
 
@@ -241,10 +241,9 @@ titanSideCars:
 ---
 
 ## Initial Setup
-One time setup to bring up required sidecars
 
 <details>
-  <summary>Click to Expand!</summary>
+  <summary>One time setup to bring up required sidecars!</summary>
 <br />
 
 1. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />

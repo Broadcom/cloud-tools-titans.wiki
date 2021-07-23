@@ -246,6 +246,8 @@ titanSideCars:
   <summary>One time setup to bring up required sidecars!</summary>
 <br />
 
+0. It's assumed that envoy sidecar has already been set-up and enabled.
+   
 1. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />
    Following provides a sample configuration
 

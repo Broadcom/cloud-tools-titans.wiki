@@ -56,23 +56,6 @@ If ingress level flag is set to false then setting this to true with enable toke
 
 **TODO - INCOMPLETE**
 
----
-
-## PerRouteMetrics
-
-```yaml
-# parents:
-  # titanSideCars.ingress.routes[].metrics
-  # titanSideCars.egress.routes[].metrics
-
-    enabled:  bool
-    name:     string
-```
-### enabled
-(bool, default true) Controls generation of metrics for corresponding route definition
-
-### name
-(string, required) Metric name. Metrics are output in `vhost.<service-name>-ingress.vcluster.<metric-name>.` and `vhost.<service-name>-egress.vcluster.<metrics-name>.` namespaces for requests in `ingress` and `egress` paths respectively. 
 
 ---
 

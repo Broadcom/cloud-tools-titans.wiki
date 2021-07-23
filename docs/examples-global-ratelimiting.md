@@ -1,7 +1,0 @@
-# Global Ratelimiting Examples
-
-
-
-
-
-

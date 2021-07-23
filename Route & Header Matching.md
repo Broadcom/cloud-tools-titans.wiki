@@ -3,8 +3,6 @@
 
 ## Route Match
 
-<details>
-  <summary>Click to expand!</summary>
 
 ```yaml
   prefix:       string
@@ -13,6 +11,8 @@
   notMethod:    string
   headers:      []object
 ```
+<details>
+  <summary>Details!</summary>
 
 ### prefix | regex
 (string, optional oneof) Specifies type of match to be performed on url path
@@ -36,11 +36,8 @@ If neither `prefix` nor `regex` is supplied then match is performed on `/` prefi
 
 ## Header Match
 
-<details>
-  <summary>Click to expand!</summary>
-
 ```yaml
-  key:    string
+  key:    string              # header name
 
   eq:     string              # equals
   sw:     string              # starts-with
@@ -55,6 +52,9 @@ If neither `prefix` nor `regex` is supplied then match is performed on `/` prefi
   nlk:    string              # not like
   npr:    bool                # not present (unary)
 ```
+
+<details>
+  <summary>Details!</summary>
 
 ### key
 (string, required) Header name

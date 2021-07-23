@@ -18,10 +18,7 @@
 ### match
 ([RouteMatch](#routematch), required) Route matching parameters. 
 
-### tokenCheck
-(bool, optional) Controls enablement of token validation for matching requests. This flag works in conjunction with `titanSideCars.ingress.tokenCheck` flag. <br />
-If ingress level flag is set to true then setting this to false with disable token validation for matching requests. <br />
-If ingress level flag is set to false then setting this to true with enable token validation for matching requests.
+
 
 ### metrics
 ([RouteMetrics](#perroutemetrics), optional) If supplied, triggers metrics for matching requests

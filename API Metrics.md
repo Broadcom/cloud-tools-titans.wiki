@@ -120,8 +120,6 @@ No special setup is required. This assumes that envoy sidecar has already been s
 
 ## Config Reference
 
-### ApiMetrics
-
 ```yaml
 # titanSideCars.ingress.routes[].
 # titanSideCars.egress.routes[].

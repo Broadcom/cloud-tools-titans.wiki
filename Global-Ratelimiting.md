@@ -29,7 +29,7 @@ titanSideCars:
     enabled: true
 ```
 
-4. If service intends to set-up ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
+4. If service intends to ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
 
 
 ---

@@ -11,8 +11,6 @@
   notMethod:    string
   headers:      []HeaderMatch
 ```
-<details>
-  <summary>Details!</summary>
 
 ### prefix | regex
 (string, optional oneof) Specifies type of match to be performed on url path
@@ -30,7 +28,6 @@ If neither `prefix` nor `regex` is supplied then match is performed on `/` prefi
 ### headers
 ([][HeaderMatch](LINK_ME), optional) List of http headers to match
 
-</details>
 
 ---
 
@@ -53,9 +50,6 @@ If neither `prefix` nor `regex` is supplied then match is performed on `/` prefi
   npr:    bool                # not present (unary)
 ```
 
-<details>
-  <summary>Details!</summary>
-
 ### key
 (string, required) Header name
 
@@ -70,6 +64,5 @@ The supported operators are
 - **lk/nlk**: Regex match. Regex syntax is documented [here](https://github.com/google/re2/wiki/Syntax)
 - **pr/npr**: Unary operator. Indicates if key is present or not. Only `true` value is used. Use `pr` to test presence and `npr` to test non presence.
 
-</details>
 
 

@@ -1,9 +1,43 @@
 
+## Enable Ratelimiting
+
+One time setup to bring up required sidecars
+
+1. It's assumed that envoy sidecar has already been set-up and enabled.
+   
+2. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />
+   Following provides a sample configuration
+
+```yaml
+# values.yaml with global settings
+global:
+  titanSideCars:
+    imageRegistry: gcr.io/cloud-tools-images
+    ratelimit:
+      enabled: false
+      imageName: ratelimit
+      imageTag: v1.4.0
+      redisUrl: 172.18.0.20:6379
+```
+
+3. Enable ratelimit side-car on a per-service basis for services that require ratelimit
+
+```yaml
+# service's values.yaml
+titanSideCars:
+  ratelimit:
+    enabled: true
+```
+
+4. If service intends to set-up ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
+
+
+---
+
 ## Examples
 
-<details>
-  <summary>Following examples guide through various ratelimit scenarios!</summary>
-<br />
+Following examples guide through various ratelimit scenarios!
+
 
 ### Example 1
 
@@ -235,52 +269,14 @@ titanSideCars:
         - limit: large
 ```
 
-</details>
-
-
----
-
-## Initial Setup
-
-<details>
-  <summary>One time setup to bring up required sidecars!</summary>
-<br />
-
-0. It's assumed that envoy sidecar has already been set-up and enabled.
-   
-1. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />
-   Following provides a sample configuration
-
-```yaml
-# values.yaml with global settings
-global:
-  titanSideCars:
-    imageRegistry: gcr.io/cloud-tools-images
-    ratelimit:
-      enabled: false
-      imageName: ratelimit
-      imageTag: v1.4.0
-      redisUrl: 172.18.0.20:6379
-```
-
-2. Enable ratelimit side-car on a per-service basis for services that require ratelimit
-
-```yaml
-# service's values.yaml
-titanSideCars:
-  ratelimit:
-    enabled: true
-```
-
-3. If service intends to set-up ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
-
-
-</details>
-
 ---
 
 ## Config Reference
 
+<details>
+  <summary>Click to expand!</summary>
+<br />
+ 
 ### Ratelimit
 Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
 
@@ -308,8 +304,6 @@ Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
 
     # TODO other redis config items
 ```
-<details>
-  <summary>Details!</summary>
 
 ### enabled
 (bool, default true) Set to false to disable ratelimit sidecar
@@ -353,8 +347,6 @@ Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
 ### redisUrl
 (string, required)
 
-</details>
-
 ---
 
 ### PerRouteRatelimit
@@ -368,9 +360,6 @@ Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
     action:     []RatelimitAction
 
 ```
-
-<details>
-  <summary>Details!</summary>
 
 ### match
 ([RouteMatch](LINK_ME), required)
@@ -387,8 +376,6 @@ If missing, the ratelimit template parser will totally skip processing of this r
 ### ratelimit.actions
 ([][RatelimitAction](LINK_ME), required) One or more ratelimit actions on request that match corresponding route definiton. Request is matched against all actions and each matching action is evaluated independently.  
 
-</details>
-
 ---
 
 ### RatelimitAction
@@ -399,9 +386,6 @@ If missing, the ratelimit template parser will totally skip processing of this r
     descriptors: []RatelimitDescriptor
     limit: string
 ```
-
-<details>
-  <summary>Details!</summary>
 
 ### descriptors
 ([][RatelimitDescriptor](LINK_ME), optional) List of descriptors that define the attributes to ratelimit on. Corresponding route definition is an implicit descriptor. Incoming request must match all descriptors to be considered for ratelimiting. The ordering of descriptors is not relevant.
@@ -430,8 +414,6 @@ titanSideCars:
 ```
 </details>
 
-</details>
-
 ---
 
 ### RatelimitDescriptor
@@ -456,9 +438,6 @@ titanSideCars:
     npr:    bool            # not present
 ```
 
-<details>
-  <summary>Details!</summary>
-
 ### key
 (string, required) Attribute to rate-limit on. If no comparison operator is specified, ratelimit is performed on each unique value of the attribute. Key may refer to a header, token claim or an attribute from json payload.
 
@@ -477,6 +456,7 @@ The supported operators are
 - **co/nco**: Substring match
 - **lk/nlk**: Regex match. Regex syntax is documented [here](https://github.com/google/re2/wiki/Syntax)
 - **pr/npr**: Unary operator. Indicates if key is present or not. Only `true` value is used. Use `pr` to test presence and `npr` to test non presence.
+
 
 </details>
 

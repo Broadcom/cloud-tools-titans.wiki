@@ -1,4 +1,4 @@
-# Useful Links
+# Table of Contents
 
 [API Metrics](https://github.com/Broadcom/cloud-tools-titans/wiki/API-Metrics) <br />
 [Token Validation](https://github.com/Broadcom/cloud-tools-titans/wiki/Token-Validation) <br />

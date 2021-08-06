@@ -265,6 +265,7 @@
   2. Provide good defaults and enviornment specific settings using the global settings of the values.yaml of the umbrella chart  
 
   ```yaml
+  global:
     titanSideCars:
       # provide default values for all services
       logs:

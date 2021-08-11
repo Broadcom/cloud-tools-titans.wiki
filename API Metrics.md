@@ -52,7 +52,7 @@ If missing, the metrics template parser will totally skip processing of this rou
 (bool, default true) Controls generation of metrics for corresponding route definition
 
 ### metrics.name
-(string, required) Metrics name. Metrics are output with `vhost.<service>.vcluster.<metrics-name>.` and `vhost.<service>-egress.vcluster.<metrics-name>.` prefixes for requests in `ingress` and `egress` paths respectively. 
+(string, required) Metrics name. Metrics are output with `vhost.<service>.vcluster.<metricset>.` and `vhost.<service>-egress.vcluster.<metricset>.` prefixes for requests in `ingress` and `egress` paths respectively. The metrics name maps to the `metricsset` component of the prefix.
 
 </details>
 

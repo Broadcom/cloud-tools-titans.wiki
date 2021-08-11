@@ -1,6 +1,10 @@
 
 ## Enable Ratelimiting
 
+<details>
+  <summary>Click to expand!</summary>
+<br />
+
 One time setup to bring up required sidecars
    
 1. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />
@@ -29,6 +33,7 @@ titanSideCars:
 
 3. If service intends to ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
 
+</details>
 
 ---
 

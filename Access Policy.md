@@ -3,7 +3,7 @@
 ## Enable OPA
 
 <details>
-  <summary>One time setup to bring up OPA sidecar</summary>
+  <summary>One time setup to bring up OPA</summary>
 <br />
 
 1. Configure global settings for OPA sidecar. Can be over-written on a per-service basis. <br />
@@ -19,8 +19,9 @@ global:
       imageName: opa
       imageTag: v1.4.0
 ```
+<br />
 
-1. Configure opa policy for token interpretation if token with custom format is used
+2. Configure opa policy for token interpretation if token with custom format is used
 
 By default, titan's opa implementation expects `Authorization` header with `Bearer` token where all claims are normal json attributes. If this is not true, then a custom opa policy must be supplied that parses the token and exposes all usable claims under a `token` object accesible via `token.` prefix.
 
@@ -62,6 +63,8 @@ global:
             "jti": token_raw.jti
           }
 ```
+
+<br />
 
 3. Enable opa side-car on a per-service basis for services that require OPA
 

@@ -1,5 +1,6 @@
+## Overview
 
-## Enable Ratelimiting
+## Enable Ratelimit
 
 <details>
   <summary>Click to expand!</summary>

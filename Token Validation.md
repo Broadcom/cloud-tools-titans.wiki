@@ -3,7 +3,7 @@
 ## Issuer Setup
 
 <details>
-  <summary>One time setup to configure supported token issuers!</summary>
+  <summary>One time setup to configure supported token issuers</summary>
 <br />
 
 1. Configure global settings for supported token issuers as in following sample configuration

@@ -3,11 +3,9 @@
 ## Enable Ratelimit
 
 <details>
-  <summary>Click to expand!</summary>
+  <summary>One time setup to bring up required sidecars</summary>
 <br />
 
-One time setup to bring up required sidecars
-   
 1. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />
    Following provides a sample configuration
 

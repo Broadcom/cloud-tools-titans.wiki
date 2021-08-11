@@ -2,7 +2,7 @@
 
 A service can generate fine-grained api level metrics for ingress and well as egress requests into and outof the service. 
 
-Metrics are output with `vhost.<service-name>-ingress.vcluster.<metricset-name>.` and `vhost.<service-name>-egress.vcluster.<metricset-name>.` prefixes for requests in `ingress` and `egress` paths respectively. 
+Metrics are output with `vhost.<service>.vcluster.<metricset>.` and `vhost.<service>-egress.vcluster.<metricset>.` prefixes for requests in `ingress` and `egress` paths respectively. 
 
 <details>
   <summary>Each metrics set includes the followings metrics</summary>
@@ -26,11 +26,40 @@ Related envoy documentation can be found [here](https://www.envoyproxy.io/docs/e
 
 ---
 
-## Examples
+## Config Reference
 
 <details>
-  <summary>Following examples guide through various ratelimit scenarios!</summary>
-<br />
+  <summary>Click to expand!</summary>
+
+```yaml
+# titanSideCars.ingress.routes[].
+# titanSideCars.egress.routes[].
+  match:      RouteMatch
+  metrics:
+    enabled:  bool
+    name:     string
+```
+
+### match
+([RouteMatch](LINK_ME), required)
+
+### metrics
+(optional) Sets up metrics for requests that match corresponding route definition. <br />
+If missing, the metrics template parser will totally skip processing of this route entry.
+
+
+### metrics.enabled
+(bool, default true) Controls generation of metrics for corresponding route definition
+
+### metrics.name
+(string, required) Metrics name. Metrics are output with `vhost.<service>.vcluster.<metrics-name>.` and `vhost.<service>-egress.vcluster.<metrics-name>.` prefixes for requests in `ingress` and `egress` paths respectively. 
+
+</details>
+
+
+---
+
+## Examples
 
 ### Example 1
 
@@ -108,42 +137,5 @@ In above example, the first two routes explicitly specifiy the route match. For 
 
 A request is matched against all entries in the routes array and a request will contribute to the metrics bucket of each route entry that it matches. 
 
-
-</details>
-
 ---
 
-## Initial Setup
-No special setup is required. This assumes that envoy sidecar has already been set-up and enabled
-
----
-
-## Config Reference
-
-```yaml
-# titanSideCars.ingress.routes[].
-# titanSideCars.egress.routes[].
-  match:      RouteMatch
-  metrics:
-    enabled:  bool
-    name:     string
-```
-<details>
-  <summary>Details!</summary>
-
-### match
-([RouteMatch](LINK_ME), required)
-
-### metrics
-(optional)
-Sets up metrics for requests that match corresponding route definition. <br />
-If missing, the metrics template parser will totally skip processing of this route entry.
-
-
-### metrics.enabled
-(bool, default true) Controls generation of metrics for corresponding route definition
-
-### metrics.name
-(string, required) Metric name. Metrics are output with `vhost.<service-name>-ingress.vcluster.<metric-name>.` and `vhost.<service-name>-egress.vcluster.<metrics-name>.` prefixes for requests in `ingress` and `egress` paths respectively. 
-
-</details>

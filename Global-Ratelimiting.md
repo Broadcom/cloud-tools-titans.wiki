@@ -2,10 +2,8 @@
 ## Enable Ratelimiting
 
 One time setup to bring up required sidecars
-
-1. It's assumed that envoy sidecar has already been set-up and enabled.
    
-2. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />
+1. Configure global settings for ratelimit sidecar. Can be over-written on a per-service basis. <br />
    Following provides a sample configuration
 
 ```yaml
@@ -20,7 +18,7 @@ global:
       redisUrl: 172.18.0.20:6379
 ```
 
-3. Enable ratelimit side-car on a per-service basis for services that require ratelimit
+2. Enable ratelimit side-car on a per-service basis for services that require ratelimit
 
 ```yaml
 # service's values.yaml
@@ -29,10 +27,203 @@ titanSideCars:
     enabled: true
 ```
 
-4. If service intends to ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
+3. If service intends to ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
 
 
 ---
+
+
+## Config Reference
+
+<details>
+  <summary>Click to expand!</summary>
+<br />
+ 
+### Ratelimit
+Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
+
+```yaml
+# titanSideCars.ratelimit.
+
+    enabled:                    bool
+    imageRegistry:              string
+    imageName:                  string
+    imageTag:                   string
+    cpu:
+      request:                  string
+      limit:                    string
+    memory:
+      request:                  string
+      limit:                    string
+    ephemeralStorage:
+      request:                  string
+      limit:                    string
+    livenessFailureThreshold:   integer
+    readinessFailureThreshold:  integer
+
+    logLevel:                   string
+    redisUrl:                   string 
+
+    # TODO other redis config items
+```
+
+### enabled
+(bool, default true) Set to false to disable ratelimit sidecar
+
+### imageRegistry
+(string, optional) Docker image registry path used for ratelimit sidecar. Overrides `titanSideCars.imageRegistry`
+
+### imageName
+(string, default `ratelimit`)
+
+### imageTag
+(string, default `latest`)
+
+### cpu.request
+(string, default `250m`)
+
+### cpu.limit
+(string, default `1`)
+
+### memory.request
+(string, default `256Mi`)
+
+### memory.limit
+(string, default `1Gi`)
+
+### ephemeralStorage.request
+(string, default `100Mi`)
+
+### ephemeralStorage.limit
+(string, default `500Mi`)
+
+### livenessFailureThreshold
+(integer, default 50)
+
+### readinessFailureThreshold
+(integer, default 100)
+
+### logLevel
+(string, default INFO)
+
+### redisUrl
+(string, required)
+
+---
+
+### PerRouteRatelimit
+
+```yaml
+# titanSideCars.ingress.routes[].
+
+  match:        RouteMatch
+  ratelimit:
+    enabled:    bool
+    action:     []RatelimitAction
+
+```
+
+### match
+([RouteMatch](LINK_ME), required)
+
+### ratelimit
+(optional)
+Ratelimit policy for requests that match corresponding route definition. <br />
+If missing, the ratelimit template parser will totally skip processing of this route entry.
+
+
+### ratelimit.enabled
+(bool, default true) Controls enforcement of supplied ratelimit actions
+
+### ratelimit.actions
+([][RatelimitAction](LINK_ME), required) One or more ratelimit actions on request that match corresponding route definiton. Request is matched against all actions and each matching action is evaluated independently.  
+
+---
+
+### RatelimitAction
+
+```yaml
+# titanSideCars.ingress.routes[].ratelimit.actions[].
+
+    descriptors: []RatelimitDescriptor
+    limit: string
+```
+
+### descriptors
+([][RatelimitDescriptor](LINK_ME), optional) List of descriptors that define the attributes to ratelimit on. Corresponding route definition is an implicit descriptor. Incoming request must match all descriptors to be considered for ratelimiting. The ordering of descriptors is not relevant.
+
+### limit
+(string, required) Ratelimit value in `<ratelimit-per-unit>/<unit>` format. Supported units are `second` `minute` `hour` and `day`.
+
+Example: *5/second*, *50/minute*, *100/hour*, *10/day*
+
+Instead of supplying a hard-coded limit, limit can also refer to a key from `titanSideCars.ratelimit.limits` key-value pairs as in example below. This pattern allows for easy configuration of limits on a per environment basis.
+
+<details>
+  <summary>Click to expand!</summary>
+  
+```yaml
+titanSideCars:
+  ratelimit:
+    limits:
+      small: 100/day
+  ingress:
+    routes:
+    - match: /
+      ratelimit:
+        actions:
+        - limit: small
+```
+</details>
+
+---
+
+### RatelimitDescriptor
+
+```yaml
+# titanSideCars.ingress.routes[].ratelimit.actions[].descriptors[].
+
+    key:    string
+
+    # comparison operators
+    eq:     string          # equals
+    sw:     string          # starts-with
+    ew:     string          # ends-with 
+    co:     string          # contains
+    lk:     string          # like
+    pr:     bool            # present
+    neq:    string          # not equals
+    nsw:    string          # not starts-with
+    new:    string          # not ends-with
+    nco:    string          # not contains
+    nlk:    string          # not like
+    npr:    bool            # not present
+```
+
+### key
+(string, required) Attribute to rate-limit on. If no comparison operator is specified, ratelimit is performed on each unique value of the attribute. Key may refer to a header, token claim or an attribute from json payload.
+
+A header may be referenced via `header.` notation. Example: `header.x-request-id` <br />
+A token claim may be referenced via `token.` notation. Example: `token.sub.scope` <br />
+A payload attribute may be referenced via `payload.` notation. Example: `payload.userType` <br />
+
+### eq | sw | ew | co | lk | pr | neq | nsw | new | nco | nlk | npr
+(oneof optional) Comparison operator. When specified, the ratelimit is performed on result of comparision. <br />
+For binary operators, the operator value indicates the right hand operand and should be a string. 
+
+The supported operators are
+- **eq/neq**: Exact string match
+- **sw/nsw**: String prefix match
+- **ew/new**: String suffix match
+- **co/nco**: Substring match
+- **lk/nlk**: Regex match. Regex syntax is documented [here](https://github.com/google/re2/wiki/Syntax)
+- **pr/npr**: Unary operator. Indicates if key is present or not. Only `true` value is used. Use `pr` to test presence and `npr` to test non presence.
+
+
+</details>
+
+---
+
 
 ## Examples
 
@@ -268,196 +459,5 @@ titanSideCars:
         actions:
         - limit: large
 ```
-
----
-
-## Config Reference
-
-<details>
-  <summary>Click to expand!</summary>
-<br />
- 
-### Ratelimit
-Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
-
-```yaml
-# titanSideCars.ratelimit.
-
-    enabled:                    bool
-    imageRegistry:              string
-    imageName:                  string
-    imageTag:                   string
-    cpu:
-      request:                  string
-      limit:                    string
-    memory:
-      request:                  string
-      limit:                    string
-    ephemeralStorage:
-      request:                  string
-      limit:                    string
-    livenessFailureThreshold:   integer
-    readinessFailureThreshold:  integer
-
-    logLevel:                   string
-    redisUrl:                   string 
-
-    # TODO other redis config items
-```
-
-### enabled
-(bool, default true) Set to false to disable ratelimit sidecar
-
-### imageRegistry
-(string, optional) Docker image registry path used for ratelimit sidecar. Overrides `titanSideCars.imageRegistry`
-
-### imageName
-(string, default `ratelimit`)
-
-### imageTag
-(string, default `latest`)
-
-### cpu.request
-(string, default `250m`)
-
-### cpu.limit
-(string, default `1`)
-
-### memory.request
-(string, default `256Mi`)
-
-### memory.limit
-(string, default `1Gi`)
-
-### ephemeralStorage.request
-(string, default `100Mi`)
-
-### ephemeralStorage.limit
-(string, default `500Mi`)
-
-### livenessFailureThreshold
-(integer, default 50)
-
-### readinessFailureThreshold
-(integer, default 100)
-
-### logLevel
-(string, default INFO)
-
-### redisUrl
-(string, required)
-
----
-
-### PerRouteRatelimit
-
-```yaml
-# titanSideCars.ingress.routes[].
-
-  match:        RouteMatch
-  ratelimit:
-    enabled:    bool
-    action:     []RatelimitAction
-
-```
-
-### match
-([RouteMatch](LINK_ME), required)
-
-### ratelimit
-(optional)
-Ratelimit policy for requests that match corresponding route definition. <br />
-If missing, the ratelimit template parser will totally skip processing of this route entry.
-
-
-### ratelimit.enabled
-(bool, default true) Controls enforcement of supplied ratelimit actions
-
-### ratelimit.actions
-([][RatelimitAction](LINK_ME), required) One or more ratelimit actions on request that match corresponding route definiton. Request is matched against all actions and each matching action is evaluated independently.  
-
----
-
-### RatelimitAction
-
-```yaml
-# titanSideCars.ingress.routes[].ratelimit.actions[].
-
-    descriptors: []RatelimitDescriptor
-    limit: string
-```
-
-### descriptors
-([][RatelimitDescriptor](LINK_ME), optional) List of descriptors that define the attributes to ratelimit on. Corresponding route definition is an implicit descriptor. Incoming request must match all descriptors to be considered for ratelimiting. The ordering of descriptors is not relevant.
-
-### limit
-(string, required) Ratelimit value in `<ratelimit-per-unit>/<unit>` format. Supported units are `second` `minute` `hour` and `day`.
-
-Example: *5/second*, *50/minute*, *100/hour*, *10/day*
-
-Instead of supplying a hard-coded limit, limit can also refer to a key from `titanSideCars.ratelimit.limits` key-value pairs as in example below. This pattern allows for easy configuration of limits on a per environment basis.
-
-<details>
-  <summary>Click to expand!</summary>
-  
-```yaml
-titanSideCars:
-  ratelimit:
-    limits:
-      small: 100/day
-  ingress:
-    routes:
-    - match: /
-      ratelimit:
-        actions:
-        - limit: small
-```
-</details>
-
----
-
-### RatelimitDescriptor
-
-```yaml
-# titanSideCars.ingress.routes[].ratelimit.actions[].descriptors[].
-
-    key:    string
-
-    # comparison operators
-    eq:     string          # equals
-    sw:     string          # starts-with
-    ew:     string          # ends-with 
-    co:     string          # contains
-    lk:     string          # like
-    pr:     bool            # present
-    neq:    string          # not equals
-    nsw:    string          # not starts-with
-    new:    string          # not ends-with
-    nco:    string          # not contains
-    nlk:    string          # not like
-    npr:    bool            # not present
-```
-
-### key
-(string, required) Attribute to rate-limit on. If no comparison operator is specified, ratelimit is performed on each unique value of the attribute. Key may refer to a header, token claim or an attribute from json payload.
-
-A header may be referenced via `header.` notation. Example: `header.x-request-id` <br />
-A token claim may be referenced via `token.` notation. Example: `token.sub.scope` <br />
-A payload attribute may be referenced via `payload.` notation. Example: `payload.userType` <br />
-
-### eq | sw | ew | co | lk | pr | neq | nsw | new | nco | nlk | npr
-(oneof optional) Comparison operator. When specified, the ratelimit is performed on result of comparision. <br />
-For binary operators, the operator value indicates the right hand operand and should be a string. 
-
-The supported operators are
-- **eq/neq**: Exact string match
-- **sw/nsw**: String prefix match
-- **ew/new**: String suffix match
-- **co/nco**: Substring match
-- **lk/nlk**: Regex match. Regex syntax is documented [here](https://github.com/google/re2/wiki/Syntax)
-- **pr/npr**: Unary operator. Indicates if key is present or not. Only `true` value is used. Use `pr` to test presence and `npr` to test non presence.
-
-
-</details>
 
 ---

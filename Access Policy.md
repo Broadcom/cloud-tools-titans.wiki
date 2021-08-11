@@ -21,7 +21,7 @@ global:
 ```
 <br />
 
-2. Configure opa policy for token interpretation if token with custom format is used
+2. Configure OPA policy for token interpretation if token with custom format is used
 
 By default, titan's opa implementation expects `Authorization` header with `Bearer` token where all claims are normal json attributes. If this is not true, then a custom opa policy must be supplied that parses the token and exposes all usable claims under a `token` object accesible via `token.` prefix.
 
@@ -37,6 +37,7 @@ For example, in following token payload, the 'custom_claim' is an stringified js
 }
 ```
 
+Following sample policy handles above payload
 ```yaml
 # values.yaml with global settings
 global:

@@ -93,9 +93,9 @@ titanSideCars:
 Above configuration will generate metrics with following prefixes
 
 ```yaml
-vhost.demoapp-ingress.vcluster.create_project.xxx
-vhost.demoapp-ingress.vcluster.get_project.xxx
-vhost.demoapp-ingress.vcluster.get_project_democlient.xxx
+vhost.demoapp.vcluster.create_project.xxx
+vhost.demoapp.vcluster.get_project.xxx
+vhost.demoapp.vcluster.get_project_democlient.xxx
 ```
 
 A request is matched against all entries in the routes array. Hence a request will contribute to the metrics set of each route entry that it matches. In above example, a request `GET /demoapp/projects/demoproj` with header `x-client=democlient` will match both second and thrid route entries and hence will contribute to metric sets `get_project` and `get_project_democlient`
@@ -127,7 +127,8 @@ titanSideCars:
 ```
 
 Above configuration will generate metrics with following prefixes
-```
+
+```yaml
 vhost.demoapp-egress.vcluster.get_devices.xxx
 vhost.demoapp-egress.vcluster.create_devices.xxx
 vhost.demoapp-egress.vcluster.users.xxx

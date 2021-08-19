@@ -149,12 +149,12 @@ If missing, the ratelimit template parser will totally skip processing of this r
 ```yaml
 # titanSideCars.ingress.routes[].ratelimit.actions[].
 
-    descriptors: []RatelimitDescriptor
+    match: []RatelimitMatch
     limit: string
 ```
 
-### descriptors
-([][RatelimitDescriptor](LINK_ME), optional) List of descriptors that define the attributes to ratelimit on. Corresponding route definition is an implicit descriptor. Incoming request must match all descriptors to be considered for ratelimiting. The ordering of descriptors is not relevant.
+### match
+([][RatelimitMatch](LINK_ME), optional) List of descriptors that define the attributes to ratelimit on. Corresponding route definition is an implicit descriptor. Incoming request must match all descriptors to be considered for ratelimiting. The ordering of descriptors is not relevant.
 
 ### limit
 (string, required) Ratelimit value in `<ratelimit-per-unit>/<unit>` format. Supported units are `second` `minute` `hour` and `day`.
@@ -182,7 +182,7 @@ titanSideCars:
 
 ---
 
-### RatelimitDescriptor
+### RatelimitMatch
 
 ```yaml
 # titanSideCars.ingress.routes[].ratelimit.actions[].descriptors[].
@@ -265,7 +265,7 @@ titanSideCars:
         method: POST
       ratelimit:
         actions:
-        - descriptors:
+        - match:
           - key: x-product  # may also say header.x-myapp-header. 'header.' is default
           limit: 100/minute
 ```
@@ -287,7 +287,7 @@ titanSideCars:
         method: POST
       ratelimit:
         actions:
-        - descriptors:
+        - match:
           - key: payload.email  # 'payload.' notation references payload attributes
           limit: 100/minute
 ```
@@ -309,7 +309,7 @@ titanSideCars:
         method: POST
       ratelimit:
         actions:
-        - descriptors:
+        - match:
           - key: token.jti      # 'token.' notation references token claims
           limit: 100/minute
 ```
@@ -318,7 +318,7 @@ With above config in place, a token with a specfic `jti` claim will be ratelimit
 
 
 ### Example 5
-Lets dig deeper and look at a more complex ratelimit action with multiple descriptors.
+Lets dig deeper and look at a more complex ratelimit action with multiple match rules.
 
 ```yaml
 titanSideCars:
@@ -329,20 +329,20 @@ titanSideCars:
         method: POST
       ratelimit:
         actions:
-        - descriptors:
+        - match:
           - key: x-product
             eq: myprod
           - key: payload.email
           limit: 100/minute
 ```
-In above config, the ratelimit has a single action with multiple descriptors. For an action to trigger, all its descriptors must match the incoming request.  <br />
+In above config, the ratelimit has a single action with multiple match rules. For an action to trigger, all match entries must match the incoming request.  <br />
 A `POST` request starting with `/myapp/objects` and header `x-product` with value `myprod` will be ratelimited to 100 per minute for each unique value of `email` attribute in payload.
 
-The order of descriptors is immaterial. Following config will have identical effect
+The order of match entries is immaterial. Following config will have identical effect
 
 ```yaml
     actions:
-    - descriptors:
+    - match:
       - key: payload.email
       - key: x-product
         eq: myprod
@@ -363,12 +363,12 @@ titanSideCars:
           exact: myprod
       ratelimit:
         actions:
-        - descriptors:
+        - match:
           - key: payload.email
           limit: 100/minute
 ```
 
-Instead of matching 'x-product' header in the descriptor it may be matched in the route defintion itself. Route defintion is implicitly part of every ratelimit action. Hence the above config has same effect as the original. 
+Instead of matching 'x-product' header in the action it may be matched in the route defintion itself. Route defintion is implicitly part of every ratelimit action. Hence the above config has same effect as the original. 
 
 Comparision operation inside ratelimit action is more useful when dealing with attributes from token or payload as we will see in later examples. The routes[].match only allows header comparison.
 
@@ -385,10 +385,10 @@ titanSideCars:
         method: POST
       ratelimit:
         actions:
-        - descriptors:
+        - match:
           - key: payload.email
           limit: 100/minute
-        - descriptors:
+        - match:
           - key: payload.email
             eq: foo@example.com
           limit: 5/minute
@@ -401,11 +401,11 @@ When multiple actions are configured, each action is evaluated indendendently. T
 
 ```yaml
   actions:
-  - descriptors:
+  - match:
     - key: payload.email
       eq: foo@example.com
     limit: 5/minute
-  - descriptors:
+  - match:
     - key: payload.email
     limit: 100/minute
 ```

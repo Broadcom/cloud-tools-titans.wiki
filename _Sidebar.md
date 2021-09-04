@@ -1,5 +1,5 @@
 # Table of Contents
-[Service Declaration](https://github.com/Broadcom/cloud-tools-titans/wiki/service-declaration) <br />
+[Service Declaration](https://github.com/Broadcom/cloud-tools-titans/wiki/Service-Declaration) <br />
 [Service Registration with Service Mesh (TODO)](LINK_ME) <br />
 [Ingress Routing (TODO)](LINK_ME) <br />
 [Egress Routing (TODO)](LINK_ME) <br />

@@ -1,299 +1,173 @@
 # Overview
 
-Here describes how to add titain configuration into your app's helm chart's values.yaml file to declare your service in the service mesh. 
+The **Service Mesh** is setup using the **umbrella helm chart** with **global** value overrides.
 
-Two titain reserved cluster names to be used to declare your app/service cluster under **titanSideCars.envoy.clusters**:
+There are three elements required to setup the **Service Mesh**.
 
-* **local-myapp**
-* **remote-myapp**
+1. Integration your application helm chart with project titans's helm library chart.  Please see ([Project Titans](https://github.com/Broadcom/cloud-tools-titans/wiki))
+2. Configure the **umbrella helm chart** to register your **application** with the **Service Mesh**
+3. Use **global** values overrides for **environment** specific settings and provide **common** settings for simplication and consistency
 
-In addition, you can declare a list of your app's upstream/outbound services available from the service mesh using **titanSideCars.egress** attribute and configure advanced incoming traffic management using **titanSideCars.ingress** attribute. 
+## Service Mesh Registration
 
-
-## local-myapp
-
-This is used to declare how envoy sidecar to route HTTP requests to your application container within the same pod
-
-Please reference ([Cluster](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/cluster.md#cluster)) for all available configuration and their default values.
-
-Here are minimum and frequently used configurations:
+### Chart.ymal
 
 ```yaml
-local-myapp:
-  port:                   integer
-  scheme:                 enum
-  healthChecks:           HealthChecks
-    path:                 string
-  timeout:                string
-  circuitBreakers:        CircuitBreakers
-  routes:                 Routing
+apiVersion: v2
+name: my-umbrella-chart
+version: 1.0.1
+dependencies:
+- demo-app-1:
+  version: 1.0.0
+  import-values:
+  - child: titanSideCars.envoy.clusters.remote-myapp
+    parent: global.titanSideCars.envoy.clusters.demo-app-1
+- demo-app-2:
+  version: 1.0.0
+  import-values:
+  - child: titanSideCars.envoy.clusters.remote-myapp
+    parent: global.titanSideCars.envoy.clusters.demo-app-2
+- demo-app-3:
+  version: 2.0.0
+  import-values:
+  - child: titanSideCars.envoy.clusters.remote-myapp
+    parent: global.titanSideCars.envoy.clusters.demo-app-3 
 ```
 
-### port
-(integer) listening port of your local application
+The Serice Mesh registration is achived by importing the settings **titanSideCars.envoy.clusters.remote-myapp** from **values.yaml** of each app's helm chart into the **values.yaml** of the umbrella helm chart under **global.global.titanSideCars.envoy.clusters.{app chart name}**
 
-If not set, default value is **8080**
+### values.yaml
 
-### scheme
-(enum) Protocoal is used to call your local application, valid values are
-
-- HTTP: 
-  * HTTP 1.1 clear text, default vaule if not set
-- H2C:
-  * HTTP2 without TLS, high performance if your local application supports it.  Note: Current java HTC or HTTP2 implementation does not work well with envoy reliabely.  
-- HTTP2:
-  * HTTP2 does TLS encryption. It is not recommaned due to TLS overhead, since encrytion is not need for local loopback commnuication between envoy sidecar and your local app.
-- HTTPS:
-  * HTTP 1.1 with TLS.  It is not recommaned due to TLC and concurrent connection overhead.
-
-### healthChecks.path
-(string) HTTP health check path of your local application
-
-If not set, default vaule is **/healthz**
-
-See ([HealthChecks](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#healthchecks)) for other available configuration and their default values
-
-### timeout
-(string) HTTP request timeout from envoy sidecar to local app
-
-If not set, default vaule is **15s**
-
-### CircuitBreakers
-See ([CircuitBreakers](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#circuitBreakers), optional) for all available configuration and their default values
+Exmaple of some usefaul global common settings
 
 ```yaml
-local-myapp:
-  circuit_breakers:
-    thresholds:
-    - max_connections:       integer # default to "1024"
-      max_requests:          integer # default to "1024"
-      max_pending_requests:  integer # default to "1024"
-      max_retries:           integer # default to "3"
+global:
+  titanSideCars:
+    cert: # cert update during helm install and upgrade
+      certHook: "pre-install,pre-upgrade"
+    logs: 
+      volumeName: logs # Tell titans to use shared log volume for all logging of titans sidecars
+      level: warn # log level
+      accessLog:  # access logging filter, access log will only be generated when one of following conditions is made
+        responseFlags: # envoy error flags
+        - DC
+        - LH
+        - UT
+        - LR
+        - UR
+        - UC
+        - UAEX
+        - SI
+        - DPE
+        - UMSDR
+        headers: # HTTP header match
+        - name: x-epmp-session-id
+          op: prefixMatch
+          value: debug-
+    envoy:
+      remoteCircuitBreakers:
+        maxConnections: 4096
+        maxRequests: 4096
+        maxPendingRequests: 2048
+        maxRetries: 2048
+      localCircuitBreakers:
+        maxConnections: 4096
+        maxRequests: 4096
+        maxPendingRequests: 2048
+        maxRetries: 2048
+      cpu:
+        limit: "1"
+        request: "250m"
+      memory:
+        limit: "512Mi"
+        request: "128Mi"
+      imageName: envoy 
+      imageTag: v1.18.3 
+      clusters:
+        local-myapp:
+          timeout: 61s
+          port: 8080
+          healthChecks:
+            path: /healthz
+        remote-myapp:
+          timeout: 62s
+          port: 9443
+        external-app:
+          timeout: 30s
+          routes:
+          - match: 
+              prefix: /external-app/
+    egress:
+      port: 9565
+    opa:
+      enabled: false
+      cpu:
+        limit: "500m"
+        request: "125m"
+      memory:
+        limit: "512Mi"
+        request: "128Mi"
+      imageTag: 0.29.1-envoy
+      customPolicies: # You can specify customer opa policy outside of titans to be included into authorization enforcement
+        tokenSpec: |
+          package authz.token
+          import input.attributes.request.http as request
+
+          default authz_header = ""
+          authz_header = trim_space(request.headers.authorization)
+          token_raw = claims {
+            startswith(authz_header, "Bearer ")
+            [_, encoded] := regex.split("[ ]+", authz_header)
+            [_, claims, _] := io.jwt.decode(encoded) 
+          } else = claims {
+            [_, claims, _] := io.jwt.decode(authz_header) 
+          } else = claims {
+            claims := {"sub": "{}", "jti": "null", "iss": "null"}
+          }
+
+          token = {
+            "sub": json.unmarshal(token_raw.sub),
+            "iss": token_raw.iss,
+            "jti": token_raw.jti
+          }
+
+    ratelimit: # common ratelimiting settings
+      enabled: false # can be overrided in values.yaml of app's helm chart to enable the global ratelimiting
+      cpu:
+        limit: "500m"
+        request: "125m"
+      memory:
+        limit: "512Mi"
+        request: "256Mi"
+      imageName: ratelimit
+      imageTag: v1.4.0
+
+    ingress: # You can insert additional ingress routes for all applications on the mesh
+      additionalRoutes:
+      - match:  # add GET /<app base API path>/.info/mesh for each app's envoy sidecar to get mesh ID.  This can be used to determined current active mesh 
+          regex: /.+?/[.]{1}info/mesh
+        tokenCheck: false
+        directResponse:
+          status: "200"
+          body: '{"id":"m1"}'
 ```
 
-### routes
-See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#Routing)) for all available configuration and their default values
+### values-env-overrides.yaml
 
-Define actions required to be acted on incoming incoming routes before proxying to the local app, e.g.
-* prefix rewrite
-* enable/disable token validation
-* access control, see ([AccessPolicy](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/AccessPolicy.md#AccessPolicy)) for detail
-* global ratelimiting, see ([Ratelimiting](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/Global-Ratelimiting.md#PerRouteRatelimit)) for detail
-* API metrics, see ([metrics](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/ApiMetrics.md#metrics)) for detail
-
-### Example 1:
-```yaml
-titanSideCars:
-  envoy:
-    clusters:
-      local-myapp:
-        routes:
-        - match:
-            prefix: /identity/
-          tokenCheck: false
-          route:
-            prefixRewrite: /id_epmp_i/
-        - match:
-            prefix: /id_epmp_i/v1/authentication
-            method: POST
-          ratelimit:
-            actions:
-            - match:
-              - key: payload.device
-              limit: device
-            - match:
-              - key: payload.product
-              limit: product
-        - match:
-            prefix: /id_epmp_i/v1/tokens?grant_type=refresh_token&refresh_token=
-            method: POST
-          ratelimit:
-            actions:
-            - match:
-              - key: :path
-              limit: tokenRefresh
-```
-
-## remote-myapp
-
-This is used to declare how other services communicate to your application through envoy sidecar within service mesh
-
-Please reference ([Cluster](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/cluster.md#cluster)) for all available configuration and their default values
+Exmaple of some usefaul global environment specific settings
 
 ```yaml
-remote-myapp:
-  # Minimum and frequently used configurations 
-  port:                   integer
-  circuitBreakers:        CircuitBreakers
-  routes:                 Routing
-```
-
-### port
-(integer) listening port of envoy sidecar for your application
-
-If not set, default value is **9443**, HTTP2 or HTTPS are supported protocol.
-
-### CircuitBreakers
-See ([CircuitBreakers](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#circuitBreakers), optional) for all available configuration and their default values
-```yaml
-remote-myapp:
-  circuit_breakers:
-    thresholds:
-    - max_connections:       integer # default to "1024"
-      max_requests:          integer # default to "1024"
-      max_pending_requests:  integer # default to "1024"
-      max_retries:           integer # default to "3"
-```
-Note: 
-* This requires additional calculation since this circuit breaking limit needs to be number of pods of the app cluster x local circuit breaker limit. 
-* It is recommanded to be set using service override or global in the umbrella helm chart since it is per environment settings.
-
-### routes
-See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#Routing)) for all available configuration and their default values
-
-Registser your app's base API paths with the service mesh, so other apps on the service mesh can use their envoy sidecar outbound listener to communicate with your app
-
-```yaml
- remote-myapp:
-   routes:
-   - match:
-       prefix:  string # e.g. /users/
-```
-
-### Example 2:
-```yaml
-titanSideCars:
-  envoy:
-    clusters:
-      remote-myapp:
-        routes:
-        - match:
-            prefix: /identity/
-        - match:
-            prefix: /oauth2/
-        - match:
-            prefix: /.well-known/
-```
-## ingress
-
-This is used to manage incoming traffic.
-
-Please reference ([Ingress](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/ingress.md#Ingress)) for all available configuration and their default values.
-
-Here are minimum and frequently used configurations:
-
-```yaml
-ingress:
-  enabled:                boolean
-  tokenCheck:             boolean
-  routes:                 Routing
-```
-### enabled
-(boolean) Enable or disable ingress traffic managment
-
-If not set, default value is **true**
-
-### tokenCheck
-(boolean) Enable or disable token validation for all incoming request.
-
-If not set, default value is **true**
-
-* Note: Token validation can be disabled/enabled per matched route under routes configuration.
-
-### routes
-See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#Routing)) for all available configuration and their default values
-
-**ingress.routes** is optional and not needed for most of apps. Defining **ingress.routes** will replace route settings declared in **local-myapp.routes** 
-
-Use **ingress.routes** when your app needs to proxy incoming traffic to other remote cluster or different local container, other than the main local app container.
-
-
-### Example 3
-Just enable ingress traffic management
-
-```yaml
-# service: proxy
-titanSideCars:
-  ingress:
-    enabled: true
-```
-
-### Example 4
-Proxy some rouets to other apps
-
-```yaml
-# service: proxy
-titanSideCars:
-  ingress:
-    enabled: true
-    tokenCheck: true
-    routes:
-    - match:
-        prefix: /demoapp-1/
-      route:
-        cluster: demoapp-1
-    - match:
-        prefix: /demoapp-2/
-      route:
-        cluster: demoapp-2
-```
-## egress
-
-This is used to manage outbound traffic.
-
-Please reference ([Egress](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/egress.md#Egress)) for all available configuration and their default values.
-
-Here are minimum and frequently used configurations:
-
-```yaml
-egress:
-  port:      integer
-  scheme:    enum            
-  routes:    Routing
-```
-
-### port
-(integer) envoy outbound HTTP listener port
-
-If not set, default value is **9565**
-
-It supports H2C and HTTP 1.1
-
-### scheme
-(enum) Valid values are
-
-- HTTP: 
-  * HTTP 1.1 clear text, support by default
-- H2C:
-  * HTTP2 without TLS, high performance, support by default
-    * Note: Current java HTC or HTTP2 implementation does not work well with envoy reliabely.  
-- HTTP2:
-  * HTTP2 does TLS encryption. It is not recommaned due to TLS overhead, since encrytion is not need for local loopback commnuication between envoy sidecar and your local app.
-- HTTPS:
-  * HTTP 1.1 with TLS.  It is not recommaned due to TLC and concurrent connection overhead.
-
-### routes
-See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#Routing)) for all available configuration and their default values
-
-Use **egress.routes** to configure your envoy sidecar outbound listener for proxy outgoing calls to desired apps securely on the service mesh 
-
-Use http://127.0.0.1:9565 to connect from your local app for outbound calls.
-
-
-### Example 5
-Set up ooutbound routes
-
-```yaml
-titanSideCars:
-  egress:
-    routes:
-    - route: 
-        cluster: gc
-    - route: 
-        cluster: authmgmt
-    - route: 
-        cluster: user-directory
-    - route:
-        cluster: r3
+  titanSideCars:
+    issuers: 
+    - issuer: https://api.dev.int.saas.broadcomcloud.com
+      jwks: https://api.dev.int.saas.broadcomcloud.com/oauth2/keys
+      cluster: apihost
+    envoy:
+      ## define per environment settings of external clusters here (outside of the current service mesh) 
+      clusters:
+        external-app:
+          address: external-app.dev.abc.com
+    ratelimit:
+      redisUrl: 123.123.123.123:6379
 ```
 

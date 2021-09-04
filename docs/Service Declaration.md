@@ -14,7 +14,7 @@ In addition, you can declare a list of your app's upstream/outbound services ava
 
 This is used to declare how envoy sidecar to route HTTP requests to your application container within the same pod
 
-Please reference ([Cluster](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/cluster.md#cluster)) for all available configuration and their default values.
+Please reference ([Cluster](https://github.com/Broadcom/cloud-tools-titans/wiki/Cluster)) for all available configuration and their default values.
 
 Here are minimum and frequently used configurations:
 
@@ -51,7 +51,7 @@ If not set, default value is **8080**
 
 If not set, default vaule is **/healthz**
 
-See ([HealthChecks](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#healthchecks)) for other available configuration and their default values
+See ([HealthChecks](https://github.com/Broadcom/cloud-tools-titans/wiki/Routings#HealthChecks)) for other available configuration and their default values
 
 ### timeout
 (string) HTTP request timeout from envoy sidecar to local app
@@ -59,7 +59,7 @@ See ([HealthChecks](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/rou
 If not set, default vaule is **15s**
 
 ### CircuitBreakers
-See ([CircuitBreakers](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#circuitBreakers), optional) for all available configuration and their default values
+See ([CircuitBreakers](https://github.com/Broadcom/cloud-tools-titans/wiki/Routings#circuitBreakers), optional) for all available configuration and their default values
 
 ```yaml
 local-myapp:
@@ -72,14 +72,14 @@ local-myapp:
 ```
 
 ### routes
-See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#Routing)) for all available configuration and their default values
+See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/Routings#routing)) for all available configuration and their default values
 
 Define actions required to be acted on incoming incoming routes before proxying to the local app, e.g.
 * prefix rewrite
 * enable/disable token validation
-* access control, see ([AccessPolicy](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/AccessPolicy.md#AccessPolicy)) for detail
-* global ratelimiting, see ([Ratelimiting](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/Global-Ratelimiting.md#PerRouteRatelimit)) for detail
-* API metrics, see ([metrics](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/ApiMetrics.md#metrics)) for detail
+* access control, see ([AccessPolicy](https://github.com/Broadcom/cloud-tools-titans/wiki/AccessPolicy#AccessPolicy)) for detail
+* global ratelimiting, see ([Ratelimiting](https://github.com/Broadcom/cloud-tools-titans/wiki/Global-Ratelimiting#PerRouteRatelimit)) for detail
+* API metrics, see ([metrics](https://github.com/Broadcom/cloud-tools-titans/wiki/ApiMetrics)) for detail
 
 ### Example 1:
 ```yaml
@@ -118,7 +118,7 @@ titanSideCars:
 
 This is used to declare how other services communicate to your application through envoy sidecar within service mesh
 
-Please reference ([Cluster](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/cluster.md#cluster)) for all available configuration and their default values
+Please reference ([Cluster](https://github.com/Broadcom/cloud-tools-titans/wiki/Cluster#cluster)) for all available configuration and their default values
 
 ```yaml
 remote-myapp:
@@ -149,7 +149,7 @@ Note:
 * It is recommanded to be set using service override or global in the umbrella helm chart since it is per environment settings.
 
 ### routes
-See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#Routing)) for all available configuration and their default values
+See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/Routings#Routing)) for all available configuration and their default values
 
 Registser your app's base API paths with the service mesh, so other apps on the service mesh can use their envoy sidecar outbound listener to communicate with your app
 
@@ -178,7 +178,7 @@ titanSideCars:
 
 This is used to manage incoming traffic.
 
-Please reference ([Ingress](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/ingress.md#Ingress)) for all available configuration and their default values.
+Please reference ([Ingress](https://github.com/Broadcom/cloud-tools-titans/wiki/Ingress#Ingress)) for all available configuration and their default values.
 
 Here are minimum and frequently used configurations:
 
@@ -201,7 +201,7 @@ If not set, default value is **true**
 * Note: Token validation can be disabled/enabled per matched route under routes configuration.
 
 ### routes
-See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#Routing)) for all available configuration and their default values
+See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/Routings#Routing)) for all available configuration and their default values
 
 **ingress.routes** is optional and not needed for most of apps. Defining **ingress.routes** will replace route settings declared in **local-myapp.routes** 
 
@@ -241,7 +241,7 @@ titanSideCars:
 
 This is used to manage outbound traffic.
 
-Please reference ([Egress](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/egress.md#Egress)) for all available configuration and their default values.
+Please reference ([Egress](https://github.com/Broadcom/cloud-tools-titans/wiki/egress#Egress)) for all available configuration and their default values.
 
 Here are minimum and frequently used configurations:
 
@@ -273,7 +273,7 @@ It supports H2C and HTTP 1.1
   * HTTP 1.1 with TLS.  It is not recommaned due to TLC and concurrent connection overhead.
 
 ### routes
-See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/routings.md#Routing)) for all available configuration and their default values
+See ([Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/Routings#Routing)) for all available configuration and their default values
 
 Use **egress.routes** to configure your envoy sidecar outbound listener for proxy outgoing calls to desired apps securely on the service mesh 
 

@@ -36,6 +36,8 @@ dependencies:
 
 The Serice Mesh registration is achived by importing the settings **titanSideCars.envoy.clusters.remote-myapp** from **values.yaml** of each app's helm chart into the **values.yaml** of the umbrella helm chart under **global.global.titanSideCars.envoy.clusters.{app chart name}**
 
+## Global - Common and Environment specific settings
+
 ### values.yaml
 
 Exmaple of some usefaul global common settings

@@ -1,4 +1,4 @@
-## IngressRoute
+## Routing
 
 ```yaml
 # parent: titanSideCars.ingress.routes[]

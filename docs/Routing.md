@@ -5,10 +5,10 @@
 ```yaml
 # titanSideCars.ingress.routes[].
 # titanSideCars.egress.routes[].
-  match:        		RouteMatch
-		route:						RouteAction
-		directResponse: 	DirectResponse
-		redirect: 				RouteRedirect
+  match:            RouteMatch
+  route:            RouteAction
+  directResponse:   DirectResponse
+  redirect:         RouteRedirect
 ```
 
 ### match

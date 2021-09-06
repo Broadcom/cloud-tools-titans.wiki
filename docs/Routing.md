@@ -5,7 +5,7 @@
 ```yaml
 # titanSideCars.ingress.routes[].
 # titanSideCars.egress.routes[].
-		match:        		RouteMatch
+  match:        		RouteMatch
 		route:						RouteAction
 		directResponse: 	DirectResponse
 		redirect: 				RouteRedirect

@@ -32,17 +32,17 @@
 # titanSideCars.ingress.routes[].route.
 # titanSideCars.egress.routes[].route.
 
-		cluster: 						string
-		prefixRewrite: 			string
-		regexRewrite:
-			pattern:					string
-			substitution: 		string
-		autoHostRewrite: 		bool
-		retryPolicy:
-			numRetries: 			integer
-			retryOn: 					string
-		timeout: 						string
-		idleTimeout:				string
+  cluster:            string
+  prefixRewrite:      string
+  regexRewrite:
+    pattern:          string
+    substitution:     string
+  autoHostRewrite:    bool
+  retryPolicy:
+    numRetries:       integer
+    retryOn:          string
+  timeout:            string
+  idleTimeout:        string
 ```
 
 ### cluster
@@ -86,8 +86,8 @@
 # titanSideCars.ingress.routes[].directResponse.
 # titanSideCars.egress.routes[].directResponse.
 
-		status: 	integer
-		body: 		string
+  status:   integer
+  body:     string
 ```
 ### status
 (integer, required) Http status code to return
@@ -103,11 +103,10 @@
 ```yaml
 # titanSideCars.ingress.routes[].redirect.
 # titanSideCars.egress.routes[].redirect.
-		action:				enum
-		value: 				contextual-based-on-action
-		responseCode: integer
-		maxlen: 			integer
-		regex: 				string
+  action:       enum
+  value:        contextual-based-on-action
+  responseCode: integer
+  regex:        string
 ```
 
 ### action

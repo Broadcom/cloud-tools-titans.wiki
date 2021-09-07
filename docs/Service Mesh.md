@@ -165,7 +165,7 @@ Exmaple of some usefaul global environment specific settings
       jwks: https://api.dev.int.saas.broadcomcloud.com/oauth2/keys
       cluster: apihost
     envoy:
-      ## define per environment settings of external clusters here (outside of the current service mesh) 
+      ## define per environment settings of external clusters here (outside of the service mesh) 
       clusters:
         external-app:
           address: external-app.dev.abc.com

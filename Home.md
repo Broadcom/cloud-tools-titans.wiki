@@ -10,17 +10,17 @@
 
   ```yaml
   apiVersion: v2
-  name: delta
+  name: demo-app-1
   version: 1.0.0
   kubeVersion: ">=1.10.0-0"
-  description: Helm chart for delta Service
-  home: https://github.gwd.broadcom.net/SED/icds-legacy-oidc-client
+  description: Helm chart for demo-app-1 Service
+  home: https://github.gwd.broadcom.net/SED/demo-app-1
   sources:
-  - https://github.gwd.broadcom.net/SED/icds-legacy-oidc-client
+  - https://github.gwd.broadcom.net/SED/demo-app-1
   maintainers: 
   - name: Anker Tsaur
     email: anker_tsaur@broadcom.com
-    url: https://github.gwd.broadcom.net/SED/icds-legacy-oidc-client
+    url: https://github.gwd.broadcom.net/SED/demo-app-1
   dependencies:
   - name: titan-mesh-helm-lib-chart
     version: 1.0.0
@@ -79,9 +79,9 @@
 <details>
   <summary>Click to expand!</summary>
 
-      * Route all https requests from mesh sidecar's listening port 9443 to your app **delta** on port 8080
+      * Route all https requests from mesh sidecar's listening port 9443 to your app **demo-app-1** on port 8080
       * Setup HTTP heath check path of your app
-      * register my application http base path /delta/
+      * register my application http base path /demo-app-1/
 
   ```yaml
   titanSideCars:
@@ -91,13 +91,13 @@
           # Settings of your local application
           port: 8080  
           healthChecks:
-            path: /delta/status
+            path: /demo-app-1/status
         remote-myapp: # reserved keyword
           # Settings of your mesh sidecar proxy
           port: 9443 
         routes: # register your app routing path
         - match:
-            prefix: /delta/ 
+            prefix: /demo-app-1/ 
     ingress:
       enabled:
   ```
@@ -109,7 +109,7 @@
   <summary>Click to expand!</summary>
 
     In addition to example 1:
-      * Route outbound http requests from localhost:9565 for my app to service alpha and beta on the service mesh
+      * Route outbound http requests from localhost:9565 for my app to service demo-app-2 and demo-app-3 on the service mesh
 
   ```yaml
   titanSideCars:
@@ -119,21 +119,21 @@
           # Settings of your local application
           port: 8080  
           healthChecks:
-            path: /delta/status
+            path: /demo-app-1/status
         remote-myapp: # reserved keyword
           # Settings of your mesh sidecar proxy
           port: 9443  
         routes: # register your app routing path
         - match:
-            prefix: /delta/ 
+            prefix: /demo-app-1/ 
     ingress:
       enabled:
     egress:
       routes:
       - route: 
-          cluster: alpha
+          cluster: demo-app-2
       - route: 
-          cluster: beta
+          cluster: demo-app-3
   ```
 </details> 
 
@@ -144,7 +144,7 @@
 
     In addition to example 1, 2:
       * Enable token validation for all my API except **/ping/**
-      * Rewrite API Path **/v1/delta/** to **/delta/v1/**
+      * Rewrite API Path **/v1/demo-app-1/** to **/demo-app-1/v1/**
 
   ```yaml
   titanSideCars:
@@ -154,13 +154,13 @@
           # Settings of your local application
           port: 8080  
           healthChecks:
-            path: /delta/status
+            path: /demo-app-1/status
         remote-myapp: # reserved keyword
           # Settings of your mesh sidecar proxy
           port: 9443  
         routes: # register your app routing path
         - match:
-            prefix: /delta/ 
+            prefix: /demo-app-1/ 
     ingress:
       tokenCheck: true
       routes:
@@ -168,15 +168,15 @@
           prefix: /ping/
         tokenCheck: false
       - match:
-          prefix: /v1/delta/
+          prefix: /v1/demo-app-1/
         route:
-          prefixRewrite: /delta/v1/
+          prefixRewrite: /demo-app-1/v1/
     egress:
       routes:
       - route: 
-          cluster: alpha
+          cluster: demo-app-2
       - route: 
-          cluster: beta
+          cluster: demo-app-3
   ```
 </details> 
 
@@ -187,7 +187,7 @@
   
     In addition to example 1, 2, 3:
       * Enable API metrics on some of my APIs
-      * Enable authorization check for **/delta/purge**
+      * Enable authorization check for **/demo-app-1/purge**
 
   ```yaml
   titanSideCars:
@@ -197,13 +197,13 @@
           # Settings of your local application
           port: 8080  
           healthChecks:
-            path: /delta/status
+            path: /demo-app-1/status
         remote-myapp: # reserved keyword
           # Settings of your mesh sidecar proxy
           port: 9443  
         routes: # register your app routing path
         - match:
-            prefix: /delta/ 
+            prefix: /demo-app-1/ 
     ingress:
       tokenCheck: true
       routes:
@@ -211,7 +211,7 @@
           prefix: /ping/
         tokenCheck: false
       - match:
-          prefix: /delta/purge
+          prefix: /demo-app-1/purge
           method: POST
         metrics:
           name: purge
@@ -224,9 +224,9 @@
     egress:
       routes:
       - route: 
-          cluster: alpha
+          cluster: demo-app-2
       - route: 
-          cluster: beta
+          cluster: demo-app-3
   ```
 </details> 
 
@@ -245,21 +245,21 @@
   name: my-umbrella-chart
   version: 1.0.1
   dependencies:
-  - delta:
+  - demo-app-1:
     version: 1.0.0
     import-values:
     - child: titanSideCars.envoy.clusters.remote-myapp
-      parent: global.titanSideCars.envoy.clusters.delta 
-  - alpha:
+      parent: global.titanSideCars.envoy.clusters.demo-app-1 
+  - demo-app-2:
     version: 1.0.0
     import-values:
     - child: titanSideCars.envoy.clusters.remote-myapp
-      parent: global.titanSideCars.envoy.clusters.alpha 
-  - beta:
+      parent: global.titanSideCars.envoy.clusters.demo-app-2 
+  - demo-app-3:
     version: 2.0.0
     import-values:
     - child: titanSideCars.envoy.clusters.remote-myapp
-      parent: global.titanSideCars.envoy.clusters.beta 
+      parent: global.titanSideCars.envoy.clusters.demo-app-3 
   ```
 
   2. Provide good defaults and enviornment specific settings using the global settings of the values.yaml of the umbrella chart  

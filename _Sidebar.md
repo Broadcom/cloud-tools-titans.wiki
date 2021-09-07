@@ -1,7 +1,7 @@
 # Table of Contents
 [Service Declaration](https://github.com/Broadcom/cloud-tools-titans/wiki/Service-Declaration) <br />
 [Setup Service Mesh and global setting usage](https://github.com/Broadcom/cloud-tools-titans/wiki/Service-Mesh) <br />
-[Ingress Routing (TODO)](LINK_ME) <br />
+[Routing](https://github.com/Broadcom/cloud-tools-titans/wiki/Routing) <br />
 [Egress Routing (TODO)](LINK_ME) <br />
 [Token Validation](https://github.com/Broadcom/cloud-tools-titans/wiki/Token-Validation) <br />
 [Authorization](https://github.com/Broadcom/cloud-tools-titans/wiki/Access-Policy) <br />

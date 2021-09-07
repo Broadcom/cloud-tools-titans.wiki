@@ -124,7 +124,6 @@ Ratelimit sidecar settings. Merge over-writes `global.titanSideCars.ratelimit`
   ratelimit:
     enabled:    bool
     action:     []RatelimitAction
-
 ```
 
 ### match

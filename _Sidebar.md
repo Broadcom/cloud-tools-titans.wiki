@@ -5,7 +5,7 @@
 [Egress Routing (TODO)](LINK_ME) <br />
 [Token Validation](https://github.com/Broadcom/cloud-tools-titans/wiki/Token-Validation) <br />
 [Authorization (TODO)](https://github.com/Broadcom/cloud-tools-titans/wiki/AccessPolicy) <br />
-[Gateway only mode (TODO)](ttps://github.com/Broadcom/cloud-tools-titans/wiki/Geteway) <br />
+[Gateway only mode](https://github.com/Broadcom/cloud-tools-titans/wiki/Geteway) <br />
 [Circuit Breakers (TODO)](LINK_ME) <br />
 [Global Ratelimiting](https://github.com/Broadcom/cloud-tools-titans/wiki/Global-Ratelimiting) <br />
 [API Metrics](https://github.com/Broadcom/cloud-tools-titans/wiki/APIMetrics) <br />

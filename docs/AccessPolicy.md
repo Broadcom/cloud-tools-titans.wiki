@@ -271,5 +271,37 @@ The right hand operand can be a header, a token claim, a json payload attribute,
 ## Examples
 
 
+### Example 1
 
-
+```yaml
+titanSideCars:
+  ingress:
+    accessPolicy:
+      defaultAction: DENY
+    routes:
+    - match:
+        path: /objects
+        method: POST
+      accessPolicy:
+        oneOf:
+        - allOf:
+          - key: token.privs
+            co: create_object
+          - key: token.scope
+            co: system
+        - allOf:
+          - key: token.privs
+            co: create_object
+          - key: token.scope
+            co: customer
+          - key: header.x-customer-id
+            eq: token.customer_id
+        - allOf:
+          - key: token.privs
+            co: create_object
+          - key: header.x-customer-id
+            eq: token.customer_id
+          - key: header.x-domain-id
+            eq: token.domain_id
+```
+The `POST /objects` request will be allowed if it matches one of the supplied policies. All other requests will be blocked.

@@ -18,6 +18,7 @@
     livenessFailureThreshold:   integer
     readinessFailureThreshold:  integer
     clusters:                   Clusters
+    filtersClusters:            list
 ```
 ### enabled
 (bool, default true) Set to false to disable envoy sidecar
@@ -57,3 +58,6 @@
 
 ### clusters
 ([Clusters](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/cluster.md))
+
+### filterClusters
+(list, a list of cluster names)

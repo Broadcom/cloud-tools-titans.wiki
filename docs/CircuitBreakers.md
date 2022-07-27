@@ -49,14 +49,6 @@ If not set, the default value set to **1024**
 This setting is important for HTTP1/1. 
 
 For HTTP/2 connections, all requests will be multiplexed over the same connection to the upstream host of the cluster.
-
-### max_pending_requests
-(float) Specifies the limit on concurrent retries as a percentage of the sum of active requests and active pending requests. 
-
-For example, if there are 100 active requests and the budget_percent is set to 25, there may be 25 active retries.
-
-If not set, the default value set to **20.0** %
-
 ### retryBudgetPercentage
 (float) Specifies the limit on concurrent retries as a percentage of the sum of active requests and active pending requests. 
 

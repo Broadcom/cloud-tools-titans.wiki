@@ -95,9 +95,9 @@
         remote-myapp: # reserved keyword
           # Settings of your mesh sidecar proxy
           port: 9443 
-        routes: # register your app routing path
-        - match:
-            prefix: /demo-app-1/ 
+          routes: # register your app routing path
+          - match:
+              prefix: /demo-app-1/ 
     ingress:
       enabled:
   ```
@@ -123,9 +123,9 @@
         remote-myapp: # reserved keyword
           # Settings of your mesh sidecar proxy
           port: 9443  
-        routes: # register your app routing path
-        - match:
-            prefix: /demo-app-1/ 
+          routes: # register your app routing path
+          - match:
+              prefix: /demo-app-1/ 
     ingress:
       enabled:
     egress:
@@ -158,9 +158,9 @@
         remote-myapp: # reserved keyword
           # Settings of your mesh sidecar proxy
           port: 9443  
-        routes: # register your app routing path
-        - match:
-            prefix: /demo-app-1/ 
+          routes: # register your app routing path
+          - match:
+              prefix: /demo-app-1/ 
     ingress:
       tokenCheck: true
       routes:
@@ -201,9 +201,9 @@
         remote-myapp: # reserved keyword
           # Settings of your mesh sidecar proxy
           port: 9443  
-        routes: # register your app routing path
-        - match:
-            prefix: /demo-app-1/ 
+          routes: # register your app routing path
+          - match:
+              prefix: /demo-app-1/ 
     ingress:
       tokenCheck: true
       routes:

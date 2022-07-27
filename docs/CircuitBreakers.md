@@ -59,7 +59,7 @@ If not set, the default value set to **20.0** %
 ### minRetryConcurrency
 (integer) Specifies the minimum retry concurrency allowed for the retry budget. The limit on the number of active retries may never go below this number.
 
-If not set, the default value set to **3** %
+If not set, the default value set to **3**
 
 ### Example 
 

@@ -74,13 +74,13 @@ titanSideCars:
       local-myapp: // HTTP1/1 to my local app
         circuitBreakers:
           maxRequests: 1024
-          maxConnections: 512
-          maxPendingRequests: 512
+          maxConnections: 1024
+          maxPendingRequests: 1024
           retryBudgetPercentage: 25.0
           minRetryConcurrency: 3
       remote-myapp: // HTTP/2 to my envoy sidecar
         circuitBreakers:
-          maxRequests: 4096
+          maxRequests: 8192
           retryBudgetPercentage: 25.0
           minRetryConcurrency: 12
 ```

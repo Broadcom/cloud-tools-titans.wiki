@@ -438,4 +438,8 @@ titanSideCars:
         actions:
         - limit: 10/minute
 ```
+
+A `POST` request starting with `/myapp/objects` will match both the first and second route. Ratelimit actions on each route will be evaluated independently and the most constraining limit will be enforced (10 per minute in this case)
+
+
 ---

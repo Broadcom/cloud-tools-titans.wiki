@@ -15,7 +15,7 @@ global:
   titanSideCars:
     imageRegistry: gcr.io/cloud-tools-images
     ratelimit:
-      enabled: false
+      enabled: false # set to false to disable ratelimit globaly
       imageName: ratelimit
       imageTag: v1.4.0
       redisUrl: 172.18.0.20:6379
@@ -27,7 +27,7 @@ global:
 # service's values.yaml
 titanSideCars:
   ratelimit:
-    enabled: true
+    enabled: true # set to true to enable ratelimit for this service only
 ```
 
 3. If service intends to ratelimit on payload attributes or token claims then it must also configure and enable OPA sidecar. See [here](LINK_ME) for steps
@@ -273,7 +273,11 @@ In above configuration we again target `POST` requests starting with `/myapp/obj
 Header `x-product` with values `prod1` and `prod2` each will be independently allowed 100 times per minute
 
 
-### Example 3
+### Example 3 (Deprecated)
+
+* Attention: 
+  * Rrequest boday is no longer support due to performance issue
+  * Will provide different solution later
 
 We can also ratelimit on an attribute from `payload`. Lets look at an example
 
@@ -297,7 +301,7 @@ A sample payload like `{"name": "foo", "email": "foo@example.com"}` will trigger
 
 ### Example 4
 
-We can even ratelimit on a claim inside `token` as in following example
+In order to ratelimit on a claim inside `token`, please use `enrich` to expose `claim` to a header first, see following example
 
 ```yaml
 titanSideCars:
@@ -306,14 +310,19 @@ titanSideCars:
     - match:
         prefix: /myapp/objects 
         method: POST
+      enrich:
+        actions:
+        - action: extract
+          from: token.jti  # 'token.' notation references token claims
+          to: x-epmp-token-jti # jit claim is exposed to the http header "x-epmp-token-jti"
       ratelimit:
         actions:
         - match:
-          - key: token.jti      # 'token.' notation references token claims
+          - key: x-epmp-token-jti    
           limit: 100/minute
 ```
 
-With above config in place, a token with a specfic `jti` claim will be ratelimited to 100 requests per minute for `POST` requests starting with `/myapp/objects`
+With above config in place, a token with a unique `jti` claim value will be ratelimited to 100 requests per minute for `POST` requests starting with `/myapp/objects`
 
 
 ### Example 5
@@ -326,27 +335,20 @@ titanSideCars:
     - match:
         prefix: /myapp/objects
         method: POST
-      ratelimit:
+      enrich:
+        actions:
+        - action: extract
+          from: token.uri
+          to: x-epmp-token-uri
         actions:
         - match:
           - key: x-product
             eq: myprod
-          - key: payload.email
+          - key: x-epmp-token-uri
           limit: 100/minute
 ```
 In above config, the ratelimit has a single action with multiple match rules. For an action to trigger, all match entries must match the incoming request.  <br />
-A `POST` request starting with `/myapp/objects` and header `x-product` with value `myprod` will be ratelimited to 100 per minute for each unique value of `email` attribute in payload.
-
-The order of match entries is immaterial. Following config will have identical effect
-
-```yaml
-    actions:
-    - match:
-      - key: payload.email
-      - key: x-product
-        eq: myprod
-      limit: 100/minute
-```
+A `POST` request starting with `/myapp/objects` and header `x-product` with value `myprod` will be ratelimited to 100 per minute for each unique value of `uri` claim in the token.
 
 Above may also be re-written as following with identical effect
 
@@ -360,10 +362,15 @@ titanSideCars:
         headers:
         - name: x-product
           exact: myprod
+      enrich:
+        actions:
+        - action: extract
+          from: token.uri
+          to: x-epmp-token-uri
       ratelimit:
         actions:
         - match:
-          - key: payload.email
+          - key: x-epmp-token-uri
           limit: 100/minute
 ```
 
@@ -382,32 +389,32 @@ titanSideCars:
     - match:
         prefix: /myapp/objects
         method: POST
+      enrich:
+        actions:
+        - action: extract
+          from: token.scope
+          if_contain: system
+          to: x-epmp-token-scope
+          with: system
       ratelimit:
         actions:
         - match:
-          - key: payload.email
+          - key: x-epmp-token-scope
           limit: 100/minute
         - match:
-          - key: payload.email
-            eq: foo@example.com
+          - key: x-epmp-token-scope
+            eq: system
           limit: 5/minute
+        - match:
+          - key: x-epmp-token-scope
+            eq: customer
+          limit: 10/minute
 ```
 
-Above targets `POST` requests starting with `/myapp/objects` and has two ratelimit actions. First action sets a limit of 100 per minute on each unique `email` in payload. The second action sets a limit of 5 per minute if `email` in payload equals `foo@example.com`. <br />
-Hence emails `bar@example.com` and `car@example.com` will be allowed 100 times per minute each, but `foo@example.com` will be restricted to 5 times per minute. 
+Above targets `POST` requests starting with `/myapp/objects` and has two ratelimit actions. First action sets a limit of 100 per minute on each unique `scope` in the token. The second action sets a limit of 5 per minute if `scope` in payload equals `system`. <br />
+Hence scope `domain` will be allowed 100 times per minute each, but `system` will be restricted to 5 times per minute and `customer` will be restricted to 10 times per minute
 
-When multiple actions are configured, each action is evaluated indendendently. The most constraining action gets enforced. The order of actions is immaterial. Following config wll have identical effect.
-
-```yaml
-  actions:
-  - match:
-    - key: payload.email
-      eq: foo@example.com
-    limit: 5/minute
-  - match:
-    - key: payload.email
-    limit: 100/minute
-```
+When multiple actions are configured, each action is evaluated indendendently. The most constraining action gets enforced. The order of actions is immaterial. 
 
 
 ### Example 7

@@ -340,6 +340,7 @@ titanSideCars:
         - action: extract
           from: token.uri
           to: x-epmp-token-uri
+      ratelimit:
         actions:
         - match:
           - key: x-product
@@ -437,37 +438,4 @@ titanSideCars:
         actions:
         - limit: 10/minute
 ```
-
-A `POST` request starting with `/myapp/objects` will match both the first and second route. Ratelimit actions on each route will be evaluated independently and the most constraining limit will be enforced (10 per minute in this case)
-
-
-### Example 8
-
-Following example shows how to configure different limits for different environment without duplicating the ratelimit rules in each deployment
-
-```yaml
-titanSideCars:
-  # can be overwritten per environment
-  ratelimit:
-    limits: # holds custom key value pairs
-      small: 10/hour
-      large: 100/minute
-
-  # configured in service's values.yaml
-  ingress:
-    routes:
-    - match:
-        prefix: /myapp/objects
-        method: POST
-      ratelimit:
-        actions:
-        - limit: small  # refers to a key inside titanSideCars.ratelimit.limits
-    - match:
-        prefix: /myapp/objects
-        method: GET
-      ratelimit:
-        actions:
-        - limit: large
-```
-
 ---

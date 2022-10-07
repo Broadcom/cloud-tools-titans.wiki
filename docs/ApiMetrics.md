@@ -72,18 +72,23 @@ titanSideCars:
     routes:
     - match:
         prefix: /demoapp/projects
-        method: POST
+        headers:
+        - key: :method
+          eq: POST
       metrics:
         name: create_project  # used as metricset-name
     - match:
         prefix: /demoapp/projects
-        method: GET
+        headers:
+        - key: :method
+          eq: GET
       metrics:
         name: get_project
     - match:
         prefix: /demoapp/projects
-        method: GET
         headers:
+        - key: :method
+          eq: GET
         - key: x-client
           eq: democlient
       metrics:

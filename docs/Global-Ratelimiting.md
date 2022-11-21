@@ -441,5 +441,32 @@ titanSideCars:
 
 A `POST` request starting with `/myapp/objects` will match both the first and second route. Ratelimit actions on each route will be evaluated independently and the most constraining limit will be enforced (10 per minute in this case)
 
+### Example 8
+
+Enable to easier to override different limits for different environment
+
+```yaml
+titanSideCars:
+  ingress:
+    ratelimit:
+      limits:
+        small: 10/minute
+        medium: 100/munite
+        large: 1000/minute
+    routes:
+    - match:
+        prefix: /myapp/objects
+      ratelimit:
+        actions:
+        - limit: medium     
+    - match:
+        prefix: /myapp/objects
+        method: POST
+      ratelimit:
+        actions:
+        - limit: small
+```
+
+With **titanSideCars.ingress.ratelimit.limits** approach, you can use global override to override proper limit per environment.
 
 ---

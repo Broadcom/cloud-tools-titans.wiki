@@ -172,4 +172,29 @@ Exmaple of some usefaul global environment specific settings
     ratelimit:
       redisUrl: 123.123.123.123:6379
 ```
+### values.yaml of demo-app1
+
+Demo-app1 will have API /demo-app1/ and will need to call demo-app2 on /demo-app2 and demo-app3 on /demo-app3
+
+```yaml
+  titanSideCars:
+    envoy:
+      clusters:
+        local-myapp:
+          healthChecks:
+            path: /healthz
+        remote-myapp:
+          routes:
+          - match:
+              prefix: /demo-app1/          
+    egress:
+      routes:
+      - route:
+          cluster: demo-app2
+      - route:
+          cluster: demo-app3
+
+    
+      
+```
 

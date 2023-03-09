@@ -193,6 +193,14 @@ titanSideCars:
 ### Audit - Per route setting
 
 Produce auditing logging into envoy access and application log with marker "x-auth-audit-event" and additionalInfo encoded in json string
+* What can be included into additioanlInfo?
+  * request and response header
+  * request and response body
+    * Limitation
+      * Only process request/response body when "Content-Type" is "application/json"
+      * Skip processing large request/response body if it is over 4K bytes
+        * Size limit can be changed, **see max_page_size** setting in the **global configuration** section above
+      * Only support the first level property of a json object, do not support json array
 
 ```yaml
 titanSideCars:

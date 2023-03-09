@@ -126,17 +126,20 @@ Return http status *403* with error message indicating which rbac policy is not 
 | request.query[] | http request host value| request.query[scope] | | 
 | request.token[] | http request token's attribute value| request.token[privs] | | 
 | request.headers[] | http request header attribute | request.headers[x-epmp-customer-id] || 
-| request.body[] | http request body attribute| request.body[customer-id] | Note: future, not supported yet | 
+| request.body[] | http request body attribute| request.body[customer-id] | Note: future, not supported yet |
+
 ##### Supported operators
 * Note: Do NOT use double quote around the attribute or value
+  
 | op | Description | example | Comments | 
 | ---|:----------- |:------- |:-------- |
-| eq | Exact match| token[client_id] **eq** request.path[/oauth2/clients/{:id}| | 
+| eq | Exact match| token[client_id] **eq** request.path[/oauth2/clients/{:id}]| | 
 | sw | Start with, prefix match | request.path **sw** /oauth2/clients/ | | 
-| ew | End with, suffix match | | 
-| co | contain | token[scope] **co** "customer" | partial string match | 
+| ew | End with, suffix match | | |
+| co | contain | token[scope] **co** "customer" | partial string match | |
 | has | has the rop or val in the lop | token[scope].split( ) **has** "customer" | turn lop into a []string split by a delimiter and look up rop or value in the list |  
 | ex | exists | request.headers[x-empm-partition-id] **ex** | **x-epmp-partition-id** header exists | 
+
 
 ```yaml
 titanSideCars:

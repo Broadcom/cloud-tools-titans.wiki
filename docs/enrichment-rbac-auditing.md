@@ -12,13 +12,17 @@ Global configirations to change some default settings using by wasm filtter to s
 global:
   titanSideCars:
     ingress:
-      enrich:
+      enrichment:
         auth_host: "authmgmt" # default to authmgmt cluster if not set, SPS Authorization Management Service. It is required to support SPS 2.0 token when token contains large set of privileges
         auth_address: "authmgmt" # default to authmgmt address if not set,,it should be set to per environmenet setting (e.g. api.saas.broadcomcloud.com for production) if calling from outside of SPS namespace
         identity_host: "identity" # default to identity cluster if not set, SPS Identity Service. It is required to support the K8 workload identity integration
         identity_address: "identity" # default to identity address if not set,it should be set to per environmenet setting (e.g. api.saas.broadcomcloud.com for production) if calling from outside of SPS namespace
         max_page_size_enforce: false # default to false if not set, Reject any request/response body larger than "max_page_size" with HTTP status code 413 if it is set to true
         max_page_size: 4096 # default to 4096 if not set
+      disableAudit: false # defaut to false if not set, set to true to disable all auditings per environment.
+      disableRbac: false # defaut to false if not set, set to true to disable all rbac per environment.
+      disableEnrich: false # defaut to false if not set, set to true to disable all enrich per environment.
+
 ```
 
 It can be overridden using service values as below
@@ -29,6 +33,7 @@ titanSideCars:
     enrich:
       max_page_size_enforce: true 
       max_page_size: 8192
+      disableAudit: true # disable audit for all APIs of this service
 ```
 
 ### Enrichment - Per route setting

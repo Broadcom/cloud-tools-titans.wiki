@@ -208,7 +208,7 @@ Produce auditing logging into envoy access and application log with marker "x-au
       * Only process request/response body when "Content-Type" is "application/json"
       * Skip processing large request/response body if it is over 4K bytes
         * Size limit can be changed, **see max_page_size** setting in the **global configuration** section above
-      * Only support the first level property of a json object, do not support json array
+      * Do not support auditing entire request or response body
 
 ```yaml
 titanSideCars:
@@ -221,7 +221,8 @@ titanSideCars:
       # envoy access logging line for this API will be marked with "x-auth-audit-event": true
       audit:
         enabled: true
-    # for any POST request API path with prefix "/oauth2/tokens"
+    # simple example
+    # for any POST request API path with prefix "/identity/v1/authentication"
     - match:
         prefix: /identity/v1/authentication
         headers:
@@ -237,6 +238,32 @@ titanSideCars:
         - request.body[email]
         - response.body[scope]
         - request.headers[x-epmp-domain-id]
+    # Nest json object example
+    # for any POST request API path with prefix "/v5/users"
+    - match:
+        prefix: /v5/users
+        headers:
+        - key: ":method"
+          eq: POST
+      audit:
+        enabled: true
+        additionalInfo:
+        - request.body[email]
+        - request.body[roles][0][name]
+        - request.body[roles][0][privileges]
+        - response.body[id]
+    # Array json object example
+    # for any GET request API path with prefix "/v5/roles"
+    - match:
+        prefix: /v5/roles
+        headers:
+        - key: ":method"
+          eq: POST
+      audit:
+        enabled: true
+        additionalInfo:
+        - response.body[0][name]  # log the first role object's name in the list of 
+        - response.body[1][privileges] # log the second role object's privileges list
 ```
 
 ### Example - put all together

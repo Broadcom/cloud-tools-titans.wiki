@@ -258,7 +258,7 @@ titanSideCars:
         prefix: /v5/roles
         headers:
         - key: ":method"
-          eq: POST
+          eq: GET
       audit:
         enabled: true
         additionalInfo:

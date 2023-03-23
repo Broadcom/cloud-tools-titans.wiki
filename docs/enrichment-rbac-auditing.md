@@ -207,8 +207,11 @@ Produce auditing logging into envoy access and application log with marker "x-au
     * Limitation
       * Only process request/response body when "Content-Type" is "application/json"
       * Skip processing large request/response body if it is over 4K bytes
-        * Size limit can be changed, **see max_page_size** setting in the **global configuration** section above
-      * Do not support auditing entire request or response body
+        * Size limit can be changed, **see max_page_size** setting in the **global configuration** section above 
+    * Warning
+      * Support auditing entire request and response body
+        * Should only enable on knwon small size of request and response body
+        * Anyone violates the warning will be holding accountable
 
 ```yaml
 titanSideCars:
@@ -264,6 +267,18 @@ titanSideCars:
         additionalInfo:
         - response.body[0][name]  # log the first role object's name in the list of 
         - response.body[1][privileges] # log the second role object's privileges list
+    # Logging entire request and response body
+    # for any GET request API path with prefix "/v5/roles"
+    - match:
+        prefix: /identity/maintenance/v1/domain_remapping
+        headers:
+        - key: ":method"
+          eq: POST
+      audit:
+        enabled: true
+        additionalInfo:
+        - request.body  # log the entire request body
+        - response.body # log the entire response body
 ```
 
 ### Example - put all together

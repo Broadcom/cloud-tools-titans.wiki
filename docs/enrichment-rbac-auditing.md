@@ -209,7 +209,7 @@ Produce auditing logging into envoy access and application log with marker "x-au
       * Skip processing large request/response body if it is over 4K bytes
         * Size limit can be changed, **see max_page_size** setting in the **global configuration** section above 
     * Warning
-      * Support audit entire request and response body
+      * Support auditing entire request and response body
         * Should only enable on knwon small size of request and response body
         * Anyone violates the warning will be holding accountable
 

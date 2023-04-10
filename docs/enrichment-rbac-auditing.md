@@ -30,7 +30,7 @@ It can be overridden using service values as below
 ```yaml
 titanSideCars:
   ingress:
-    enrich:
+    enrichment:
       max_page_size_enforce: true 
       max_page_size: 8192
       disableAudit: true # disable audit for all APIs of this service

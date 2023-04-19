@@ -8,7 +8,6 @@
   prefix:       string
   regex:        string
   method:       string
-  notMethod:    string
   headers:      []HeaderMatch
 ```
 
@@ -19,11 +18,9 @@
 
 If neither `prefix` nor `regex` is supplied then match is performed on `/` prefix
 
-### method | notMethod
+### method
 (string, optional oneof)
-- **method**: Request must match supplied value like GET, POST etc. 
-- **notMethod**: Request must not match supplied value
-
+- **method**: Request must match supplied value like GET, POST etc.
 
 ### headers
 ([][HeaderMatch](LINK_ME), optional) List of http headers to match

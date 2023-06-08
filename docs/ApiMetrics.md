@@ -143,5 +143,28 @@ In above example, the first two routes explicitly specifiy the route match. For 
 
 A request is matched against all entries in the routes array and a request will contribute to the metrics bucket of each route entry that it matches. 
 
+### How to use regular expression which will work in envoy?
+
+```yaml
+# service: demoapp
+titanSideCars:
+  ingress:
+    routes:
+    - match:
+        # Try to match http request DELETE /customers/hdegsdsad/domains/bdaerdaddd
+        regex: /customers/[^/]+/domains/[^/]+$
+        method: DELETE
+      metrics:
+        name: delete a domain  # used as metricset-name
+    - match:
+        # Try to match http request POST /customers/hdegsdsad/domains/bdaerdaddd/subscriptions
+        regex: /customers/[^/]+/domains/[^/]+/subscriptions$
+        headers:
+        - key: :method
+          eq: POST
+      metrics:
+        name: create_a_subscription_for_a_domain
+```
+
 ---
 

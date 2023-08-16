@@ -18,7 +18,7 @@
 ([Envoy](https://github.com/Broadcom/cloud-tools-titans/wiki/envoy)) Section to enable and configure envoy sidecar	
 
 ### ingress
-([Ingress](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/ingress.md)) Section to configure processing of http inbound requests
+([Ingress](https://github.com/Broadcom/cloud-tools-titans/wiki/ingress)) Section to configure processing of http inbound requests
 
 ### egress
 ([Egress](https://github.com/Broadcom/cloud-tools-titans/wiki/egress)) Section to configure processing of http outbound requests

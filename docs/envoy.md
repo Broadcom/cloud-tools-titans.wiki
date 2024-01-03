@@ -57,7 +57,7 @@
 (integer, default 100)
 
 ### clusters
-([Clusters](https://github.com/Broadcom/cloud-tools-titans/wiki/docs/cluster.md))
+([Clusters](https://github.com/Broadcom/cloud-tools-titans/wiki/cluster.md))
 
 ### filterClusters
 (list, a list of cluster names)

@@ -10,3 +10,4 @@
 [Global Ratelimiting](https://github.com/Broadcom/cloud-tools-titans/wiki/Global-Ratelimiting) <br />
 [API Metrics](https://github.com/Broadcom/cloud-tools-titans/wiki/APIMetrics) <br />
 [Enrichment, RBAC and Aduiting](https://github.com/Broadcom/cloud-tools-titans/wiki/enrichment-rbac-auditing) <br />
+[Custom filter](https://github.com/Broadcom/cloud-tools-titans/wiki/custom-filter) <br />

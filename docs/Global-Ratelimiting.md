@@ -362,7 +362,7 @@ titanSideCars:
         method: GET
         headers:
         - name: x-product
-          exact: myprod
+          eq: myprod
       enrich:
         actions:
         - action: extract

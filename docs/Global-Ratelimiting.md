@@ -401,18 +401,19 @@ titanSideCars:
     routes:
     - match:
         prefix: /myapp/objects
-      ratelimit:
-        actions:
-        - limit: 100/minute      
-    - match:
-        prefix: /myapp/objects
         method: POST
       ratelimit:
         actions:
         - limit: 10/minute
+    - match:
+        prefix: /myapp/objects
+      ratelimit:
+        actions:
+        - limit: 100/minute      
 ```
 
-A `POST` request starting with `/myapp/objects` will match both the first and second route. Ratelimit actions on each route will be evaluated independently and the most constraining limit will be enforced (10 per minute in this case)
+Route matching is processed sequentially, any action (e.g. ratelimiting) will be executed at the very first match.
+In the above example, the POST /myapp/objects will be rate limited to 10/minute.
 
 ### Example 8
 

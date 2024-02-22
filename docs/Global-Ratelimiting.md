@@ -276,7 +276,7 @@ Header `x-product` with values `prod1` and `prod2` each will be independently al
 ### Example 3 (Deprecated)
 
 * Attention: 
-  * Rrequest boday is no longer support due to performance issue
+  * Request body is no longer support due to performance issue
   * Will provide different solution later
 
 We can also ratelimit on an attribute from `payload`. Lets look at an example
@@ -333,31 +333,6 @@ titanSideCars:
   ingress:
     routes:
     - match:
-        prefix: /myapp/objects
-        method: POST
-      enrich:
-        actions:
-        - action: extract
-          from: token.uri
-          to: x-epmp-token-uri
-      ratelimit:
-        actions:
-        - match:
-          - key: x-product
-            eq: myprod
-          - key: x-epmp-token-uri
-          limit: 100/minute
-```
-In above config, the ratelimit has a single action with multiple match rules. For an action to trigger, all match entries must match the incoming request.  <br />
-A `POST` request starting with `/myapp/objects` and header `x-product` with value `myprod` will be ratelimited to 100 per minute for each unique value of `uri` claim in the token.
-
-Above may also be re-written as following with identical effect
-
-```yaml
-titanSideCars:
-  ingress:
-    routes:
-    - match:
         prefix: /myapp/objects/
         method: GET
         headers:
@@ -375,9 +350,7 @@ titanSideCars:
           limit: 100/minute
 ```
 
-Instead of matching 'x-product' header in the action it may be matched in the route defintion itself. Route defintion is implicitly part of every ratelimit action. Hence the above config has same effect as the original. 
-
-Comparision operation inside ratelimit action is more useful when dealing with attributes from token or payload as we will see in later examples. The routes[].match only allows header comparison.
+Route definition is implicitly part of every ratelimit action.
 
 
 ### Example 6

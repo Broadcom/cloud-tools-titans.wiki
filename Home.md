@@ -99,7 +99,7 @@
           - match:
               prefix: /demo-app-1/ 
     ingress:
-      enabled:
+      enabled: true
   ```
 </details> 
 
